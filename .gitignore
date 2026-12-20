@@ -1,0 +1,25 @@
+# Build artifacts
+*.class
+*.jar
+
+# Sensitive diagnostic output and locks
+*.log
+*.log.*
+*.lck
+benchmark/logs/
+
+# Generated test certificates and keys
+*.p12
+*.jks
+*.pem
+*.key
+*.cer
+*.crt
+
+# Generated benchmark configuration/results
+benchmark/[BC]-[0-9]*.properties
+benchmark/results.csv
+
+# IDE
+.idea/
+.vscode/

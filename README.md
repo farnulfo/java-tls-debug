@@ -53,7 +53,7 @@ Alternative : lancer `jconsole`, choisir le processus local, puis MBeans → jav
 - Le mode vide n'offre pas le même filtrage par catégories que `ssl,handshake`. Il peut être très verbeux ; le contenu exact des messages dépend de l'implémentation et du patch du JDK.
 - La configuration suppose le backend JUL par défaut, sans pont Log4j ou autre LoggerFinder.
 - Les fichiers ne contiennent pas forcément l'intégralité des charges utiles en clair : cela dépend notamment du chemin de journalisation et du JDK.
-- Les deux programmes et le formatter ont été compilés et testés sous OpenJDK 17.0.21.1 sur Ubuntu 24.04 ; une validation sur la distribution cible reste nécessaire.
+- Les scénarios ont été testés sous OpenJDK 17.0.21.1 ; valider sur la JVM cible.
 
 Documentation : [Oracle JSSE Java 17](https://docs.oracle.com/en/java/javase/17/security/java-secure-socket-extension-jsse-reference-guide.html) ; [OpenJDK 17 SSLLogger](https://github.com/openjdk/jdk17u/blob/master/src/java.base/share/classes/sun/security/ssl/SSLLogger.java).
 ## Traces en clair activables à chaud (validé sous OpenJDK 17.0.21.1)
@@ -68,7 +68,7 @@ java -Djavax.net.debug= -Djava.util.logging.config.file=logging-plaintext.proper
 Après un premier appel, dans un autre terminal du même utilisateur et dossier :
 
 ```bash
-java TlsLogLevel.java 12345 ALL  # remplacer 12345 par le PID affiché
+java TlsLogLevel.java 12345 ALL  # remplacer PID par le numéro affiché
 ```
 
 Effectuer un nouvel appel, puis consulter :
@@ -81,16 +81,13 @@ java TlsLogLevel.java 12345 OFF
 
 Attention : tous les paramètres JSSE sont écrits, y compris les données sensibles et potentiellement les secrets cryptographiques. Réserver au diagnostic autorisé, protéger les fichiers, limiter la durée et supprimer les traces après usage. Ce formatter doit être disponible sur le classpath au démarrage ; aucune modification du client HTTPS n'est nécessaire.
 
+
 ## Documentation et benchmark
 
-- [Fiche pratique JSSE](Fiche-pratique.md) : options de démarrage, JUL, JMX, Log4j, TLS/mTLS et sécurité.
-- [Synthèse de l'expérimentation](SYNTHESE.md) : eBPF, JSSE, découverte du problème de formatage, impact à OFF et piste invokedynamic.
-- [Résultats et protocole du benchmark](benchmark/RESULTATS.md) : mesures originales, limites et reproduction.
+- [Fiche pratique](Fiche-pratique.md)
+- [Synthèse des échanges et piste invokedynamic](SYNTHESE.md)
+- [Résultats et protocole](benchmark/RESULTATS.md)
 
-```bash
-cd benchmark
-./run-benchmark.sh  # A/B/C
-./run-ab-long.sh    # A/B, chauffe plus longue
-```
+Reproduction : `cd benchmark && ./run-benchmark.sh` ou `./run-ab-long.sh`.
 
-Le dépôt contient les sources et les résultats CSV, pas les fichiers de traces, clés privées, certificats générés ni classes compilées. Les certificats de test sont générés localement par le script. Les expériences utilisent exclusivement des données synthétiques ou une URL de démonstration ; ne jamais publier les traces TLS d'une application réelle.
+Les traces TLS, clés privées, certificats générés et classes compilées sont exclus. Les certificats de test sont générés localement. Ne jamais publier les traces TLS d'une application réelle.
